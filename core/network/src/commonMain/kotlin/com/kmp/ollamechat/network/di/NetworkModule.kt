@@ -2,7 +2,7 @@ package com.kmp.ollamechat.network.di
 
 import com.kmp.ollamechat.domain.datasource.OllamaRepository
 import com.kmp.ollamechat.network.client.OllamaModelClient
-import com.kmp.ollamechat.network.client.ServerSettings
+import com.kmp.ollamechat.network.client.OllamaServerConfig
 import com.kmp.ollamechat.network.client.StreamOllamaClient
 import com.kmp.ollamechat.network.datasource.OllamaDataSource
 import io.ktor.client.HttpClient
@@ -14,7 +14,7 @@ import kotlinx.serialization.json.Json
 import org.koin.dsl.module
 
 val networkModule = module {
-    single<ServerSettings> { ServerSettings() }
+    single<OllamaServerConfig> { OllamaServerConfig() }
 
     single<HttpClient> {
         HttpClient {
@@ -40,7 +40,7 @@ val networkModule = module {
         Json { ignoreUnknownKeys = true; isLenient = true }
     }
 
-    single<ServerSettings> { ServerSettings() }
+    single<OllamaServerConfig> { OllamaServerConfig() }
 
     single<OllamaRepository> {
         OllamaDataSource(

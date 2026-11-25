@@ -6,7 +6,7 @@ import com.kmp.ollamechat.domain.model.OllamaMessage
 import com.kmp.ollamechat.domain.model.OllamaModel
 import com.kmp.ollamechat.domain.model.StreamOllamaEvent
 import com.kmp.ollamechat.network.client.OllamaModelClient
-import com.kmp.ollamechat.network.client.ServerSettings
+import com.kmp.ollamechat.network.client.OllamaServerConfig
 import com.kmp.ollamechat.network.client.StreamOllamaClient
 import com.kmp.ollamechat.network.client.mapper.toOllamaModel
 import kotlinx.coroutines.flow.Flow
@@ -16,12 +16,12 @@ import kotlinx.coroutines.withContext
 class OllamaDataSource(
     private val streamOllamaClient: StreamOllamaClient,
     private val ollamaModelClient: OllamaModelClient,
-    private val serverSettings: ServerSettings,
+    private val ollamaServerConfig: OllamaServerConfig,
     private val dispatchers: AppDispatchers
 ) : OllamaRepository {
     override fun sendPrompt(ollamaMessages: List<OllamaMessage>, modelName: String): Flow<StreamOllamaEvent> {
             return streamOllamaClient.streamChat(
-                serverUrl = serverSettings.getServerUrl(),
+                serverUrl = ollamaServerConfig.getServerUrl(),
                 ollamaMessages = ollamaMessages,
                 modelId = modelName
             ).flowOn(dispatchers.io)
@@ -30,7 +30,7 @@ class OllamaDataSource(
     override suspend fun getModels(): Result<List<OllamaModel>> {
         return withContext(dispatchers.io) {
             ollamaModelClient.getModelsTag(
-                serverSettings.getServerUrl()
+                ollamaServerConfig.getServerUrl()
             ).map { dto -> dto.map { it.toOllamaModel() } }
         }
     }
