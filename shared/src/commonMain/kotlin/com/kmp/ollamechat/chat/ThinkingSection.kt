@@ -77,14 +77,12 @@ fun ThinkingSection(
                 enter = expandVertically(),
                 exit = shrinkVertically()
             ) {
-                Column {
-                    Spacer(Modifier.height(6.dp))
-                    Text(
-                        text = thinking,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                }
+                Text(
+                    modifier = Modifier.padding(top = 6.dp),
+                    text = thinking,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
             }
         }
     }

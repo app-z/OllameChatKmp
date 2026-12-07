@@ -6,6 +6,7 @@ import com.kmp.ollamechat.domain.model.OllamaModel
 import com.kmp.ollamechat.domain.usecase.LocalDbUseCase
 import com.kmp.ollamechat.domain.usecase.OllamaModelsUseCase
 import com.kmp.ollamechat.util.Logger
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
@@ -41,13 +42,19 @@ class SettingsViewModel(
         viewModelScope.launch {
             _ollamaModelsTagFlow.emit(UiState.Loading)
 
-            val ollamaModelsTag = ollamaModelsUseCase.getOllamaModels()
-            ollamaModelsTag.onSuccess { models ->
-                localDbUseCase.updateModelList(models)
-            }
+            try {
+                val ollamaModelsTag = ollamaModelsUseCase.getOllamaModels()
+                ollamaModelsTag.onSuccess { models ->
+                    localDbUseCase.updateModelList(models)
+                }
 
-            ollamaModelsTag.onFailure { throwable ->
-                _ollamaModelsTagFlow.emit(UiState.Error(throwable))
+                ollamaModelsTag.onFailure { throwable ->
+                    _ollamaModelsTagFlow.emit(UiState.Error(throwable))
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _ollamaModelsTagFlow.emit(UiState.Error(e))
             }
         }
     }
